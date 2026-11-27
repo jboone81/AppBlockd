@@ -7,6 +7,10 @@ struct ContentView: View {
     @StateObject private var store = BlockStore()
     @State private var showBlocklist = false
     @State private var confirmStart = false
+    @State private var editingDuration = false
+    @State private var hoursText = ""
+    @State private var minutesText = ""
+    @FocusState private var focusedField: DurationField?
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -102,14 +106,77 @@ struct ContentView: View {
     private var setupBody: some View {
         VStack(spacing: 10) {
             Slider(value: $store.durationMinutes, in: 15...1440, step: 15)
-            Text(formatDuration(store.durationMinutes))
-                .font(.title3)
+
+            if editingDuration {
+                // Type exact hours and minutes
+                HStack(spacing: 6) {
+                    TextField("0", text: $hoursText)
+                        .textFieldStyle(.roundedBorder)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 50)
+                        .focused($focusedField, equals: .hours)
+                        .onSubmit { commitDuration() }
+                    Text("hr")
+                        .font(.title3)
+                    TextField("0", text: $minutesText)
+                        .textFieldStyle(.roundedBorder)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 50)
+                        .focused($focusedField, equals: .minutes)
+                        .onSubmit { commitDuration() }
+                    Text("min")
+                        .font(.title3)
+                }
+                .onExitCommand { editingDuration = false }   // Esc cancels
+                .onChange(of: focusedField) { field in
+                    // Clicking away from both boxes saves (Tab between them doesn't)
+                    if field == nil && editingDuration { commitDuration() }
+                }
+            } else {
+                // Click the duration to type it in
+                HStack(spacing: 4) {
+                    Text(formatDuration(store.durationMinutes))
+                        .font(.title3)
+                    Image(systemName: "pencil")
+                        .foregroundColor(.secondary)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { beginEditingDuration() }
+                .help("Click to type hours and minutes")
+            }
+
             Button("Start Block") { confirmStart = true }
-                .keyboardShortcut(.defaultAction)
+                .keyboardShortcut(editingDuration ? nil : KeyboardShortcut.defaultAction)
                 .disabled(store.draftApps.isEmpty)
         }
     }
+
+    private func beginEditingDuration() {
+        let total = Int(store.durationMinutes)
+        hoursText = String(total / 60)
+        minutesText = String(total % 60)
+        editingDuration = true
+        DispatchQueue.main.async { focusedField = .hours }
+    }
+
+    // Empty box counts as 0. Total must be 1 minute to 24 hours;
+    // anything invalid keeps the old value.
+    private func commitDuration() {
+        let h = hoursText.trimmingCharacters(in: .whitespaces)
+        let m = minutesText.trimmingCharacters(in: .whitespaces)
+        if let hours = h.isEmpty ? 0 : Int(h),
+           let minutes = m.isEmpty ? 0 : Int(m),
+           hours >= 0, minutes >= 0 {
+            let total = hours * 60 + minutes
+            if total > 0 {
+                store.durationMinutes = Double(min(total, 1440))
+            }
+        }
+        editingDuration = false
+    }
 }
+
+enum DurationField: Hashable { case hours, minutes }
 
 // MARK: - Blocklist sheet
 
