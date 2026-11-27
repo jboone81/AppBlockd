@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 
-setvbuf(stdout, nil, _IOLBF, 0)   // ← add this line
+setvbuf(stdout, nil, _IOLBF, 0)  // ← add this line
 
 let blockFile = "/Library/Application Support/AppBlock/block.json"
 
