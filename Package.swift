@@ -1,20 +1,15 @@
 // swift-tools-version: 6.3
-// The swift-tools-version declares the minimum version of Swift required to build this package.
-
 import PackageDescription
 
 let package = Package(
-    name: "appblockd",
+    name: "AppBlock",
+    platforms: [.macOS(.v13)],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
-        .executableTarget(
-            name: "appblockd"
-        ),
-        .testTarget(
-            name: "appblockdTests",
-            dependencies: ["appblockd"]
-        ),
+        // Root daemon that enforces blocks
+        .executableTarget(name: "appblockd", path: "Sources/appblockd"),
+        // SwiftUI app (stop sign window)
+        .executableTarget(name: "AppBlockApp", path: "Sources/AppBlockApp"),
+        .testTarget(name: "appblockdTests", dependencies: ["appblockd"]),
     ],
-    swiftLanguageModes: [.v6]
+    swiftLanguageModes: [.v5]
 )

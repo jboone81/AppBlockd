@@ -3,14 +3,22 @@ import Darwin
 
 setvbuf(stdout, nil, _IOLBF, 0)
 
-let blockFile = "/Library/Application Support/AppBlock/block.json"
+let dir = "/Library/Application Support/AppBlock"
+let blockFile = dir + "/block.json"
+let requestFile = dir + "/request.json"
 
 struct Block: Codable {
-    let apps: [String]
+    var apps: [String]
     var remaining: Double      // seconds of blocking left
     var lastSaved: Double      // wall-clock Unix time of last save
     var session: String?       // boot session ID at last save
     var lastMono: Double?      // monotonic clock reading at last save
+}
+
+// Requests from the app. Can only ADD apps or ADD time.
+struct Request: Codable {
+    var addApps: [String]?
+    var addSeconds: Double?
 }
 
 // Monotonic clock: only moves forward, ignores date/time changes
@@ -40,6 +48,13 @@ func saveBlock(_ b: Block) {
     if let data = try? JSONEncoder().encode(b) {
         try? data.write(to: URL(fileURLWithPath: blockFile), options: .atomic)
     }
+}
+
+// Reads and deletes request.json (if any)
+func loadRequest() -> Request? {
+    guard let data = FileManager.default.contents(atPath: requestFile) else { return nil }
+    try? FileManager.default.removeItem(atPath: requestFile)
+    return try? JSONDecoder().decode(Request.self, from: data)
 }
 
 func runningPIDs() -> [pid_t] {
@@ -81,6 +96,18 @@ while true {
         block.remaining -= max(0, gap)
         current = block
         print("Loaded block: \(Int(block.remaining))s remaining")
+    }
+
+    // Apply requests from the app. Only ever makes the block stricter.
+    if let req = loadRequest(), var block = current {
+        for app in req.addApps ?? [] where !block.apps.contains(app) {
+            block.apps.append(app)
+        }
+        block.remaining += max(0, req.addSeconds ?? 0)
+        current = block
+        saveBlock(block)
+        ticksSinceSave = 0
+        print("Applied request: \(block.apps.count) apps, \(Int(block.remaining))s remaining")
     }
 
     if let block = current {
