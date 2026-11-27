@@ -1,5 +1,7 @@
 # AppBlock
 
+**Please note, much, if not the majority of this application was used with the help and assistance of generative AI.**
+
 A macOS app blocker that locks you out of distracting apps for a set amount of time, with no way to end the block early. It's inspired by [SelfControl](https://github.com/SelfControlApp/selfcontrol), but blocks **apps** instead of websites.
 
 Once a block starts, AppBlock keeps closing the blocked apps until the timer runs out. Quitting AppBlock, restarting your Mac, changing the clock, or deleting the block file won't end it.
