@@ -1,6 +1,6 @@
 # AppBlock
 
-**Please note, much, if not the majority of this application was used with the help and assistance of generative AI.**
+**Please note, much, if not the majority of this application was created with the help and assistance of generative AI.**
 
 A macOS app blocker that locks you out of distracting apps for a set amount of time, with no way to end the block early. It's inspired by [SelfControl](https://github.com/SelfControlApp/selfcontrol), but blocks **apps** instead of websites.
 
