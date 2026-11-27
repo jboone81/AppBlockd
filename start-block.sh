@@ -5,6 +5,7 @@ FILE="/Library/Application Support/AppBlock/block.json"
 if [ -f "$FILE" ]; then echo "A block is already active."; exit 1; fi
 
 APPS=$(printf '"%s",' "$@"); APPS="[${APPS%,}]"
-END=$(( $(date +%s) + MINUTES * 60 ))
-echo "{\"apps\":$APPS,\"endTime\":$END}" | sudo tee "$FILE" > /dev/null
+SECONDS_LEFT=$(( MINUTES * 60 ))
+NOW=$(date +%s)
+echo "{\"apps\":$APPS,\"remaining\":$SECONDS_LEFT,\"lastSaved\":$NOW}" | sudo tee "$FILE" > /dev/null
 echo "Blocking $# app(s) for $MINUTES minutes"
