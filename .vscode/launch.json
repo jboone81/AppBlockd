@@ -19,6 +19,26 @@
       "target": "appblockd",
       "configuration": "release",
       "preLaunchTask": "swift: Build Release appblockd"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:AppBlock}",
+      "name": "Debug AppBlockApp",
+      "target": "AppBlockApp",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug AppBlockApp"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:AppBlock}",
+      "name": "Release AppBlockApp",
+      "target": "AppBlockApp",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release AppBlockApp"
     }
   ]
 }

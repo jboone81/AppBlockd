@@ -79,7 +79,7 @@ AppBlock has two parts:
 ### `appblockd`: the background helper
 - Installed at `/Library/PrivilegedHelperTools/appblockd` and run by `launchd` as root, from `/Library/LaunchDaemons/com.jboone81.appblockd.plist`.
 - `RunAtLoad` starts it at boot, and `KeepAlive` relaunches it immediately if it's killed.
-- Every second it lists running processes (`proc_listallpids` / `proc_pidpath`) and sends `SIGKILL` to any process whose executable is inside a blocked `.app` bundle.
+- Every second it lists running processes (`proc_listallpids` / `proc_pidpath`) and sends `SIGKILL` to any process that belongs to a blocked app. Apps are matched by **bundle ID** (e.g. `com.hnc.Discord`), not just by path, so apps that relaunch themselves from another folder are still caught. Discord, for example, runs from `~/Library/Application Support/discord/`.
 - When the countdown reaches zero, it deletes the block file and goes idle.
 
 ### `AppBlock.app`: the window you use

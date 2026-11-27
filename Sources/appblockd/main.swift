@@ -69,6 +69,34 @@ func path(of pid: pid_t) -> String? {
     return proc_pidpath(pid, &buf, UInt32(buf.count)) > 0 ? String(cString: buf) : nil
 }
 
+// The outermost .app bundle a process belongs to.
+// e.g. ".../Discord.app/Contents/Frameworks/Discord Helper.app/Contents/MacOS/Discord Helper"
+//   -> ".../Discord.app"
+func outermostBundle(of exe: String) -> String? {
+    guard let r = exe.range(of: ".app/") else { return nil }
+    return String(exe[..<r.lowerBound]) + ".app"
+}
+
+// Bundle IDs (e.g. "com.hnc.Discord") read from each app's Info.plist, cached by path
+var bundleIDCache: [String: String] = [:]
+func bundleID(of bundlePath: String) -> String? {
+    if let cached = bundleIDCache[bundlePath] { return cached }
+    let plist = NSDictionary(contentsOfFile: bundlePath + "/Contents/Info.plist")
+    guard let id = plist?["CFBundleIdentifier"] as? String else { return nil }
+    bundleIDCache[bundlePath] = id
+    return id
+}
+
+// Should this process be killed? Matches by bundle ID, so apps that relaunch
+// themselves from another folder (like Discord) are still caught.
+func isBlocked(_ exe: String, apps: [String], ids: Set<String>) -> Bool {
+    if apps.contains(where: { exe.hasPrefix($0 + "/") }) { return true }
+    guard let bundle = outermostBundle(of: exe), let id = bundleID(of: bundle) else { return false }
+    return ids.contains(id)
+}
+
+var loggedIDs: Set<String> = []
+
 let thisSession = bootSession()
 var current: Block? = nil
 var lastTick = monoNow()
@@ -116,9 +144,13 @@ while true {
             current = nil
             print("Block ended")
         } else {
+            let ids = Set(block.apps.compactMap { bundleID(of: $0) })
+            if ids != loggedIDs {
+                print("Blocking bundle IDs: \(ids.sorted().joined(separator: ", "))")
+                loggedIDs = ids
+            }
             for pid in runningPIDs() {
-                if let p = path(of: pid),
-                   block.apps.contains(where: { p.hasPrefix($0 + "/") }) {
+                if let p = path(of: pid), isBlocked(p, apps: block.apps, ids: ids) {
                     kill(pid, SIGKILL)
                     print("Killed \(p)")
                 }
