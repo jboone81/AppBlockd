@@ -14,7 +14,13 @@ struct ContentView: View {
             VStack(spacing: 14) {
                 StopSign(size: 72)
                     .padding(.top, 20)
-                if store.isActive { activeBody } else { setupBody }
+                if store.isActive {
+                    activeBody
+                } else if store.helperStatus != .installed {
+                    helperBody
+                } else {
+                    setupBody
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 18)
@@ -72,6 +78,23 @@ struct ContentView: View {
                 .fixedSize()
             }
             .controlSize(.small)
+        }
+    }
+
+    // First launch (or app update): install the background helper
+    private var helperBody: some View {
+        VStack(spacing: 10) {
+            Text(store.helperStatus == .outdated ? "Update the AppBlock helper" : "Install the AppBlock helper")
+                .font(.title3)
+            Text("The helper runs in the background and enforces blocks, even if you quit AppBlock or restart your Mac. You'll be asked for your admin password.")
+                .font(.callout)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(store.helperStatus == .outdated ? "Update Helper" : "Install Helper") {
+                store.installHelper()
+            }
+            .keyboardShortcut(.defaultAction)
         }
     }
 
