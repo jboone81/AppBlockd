@@ -1,0 +1,24 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:AppBlock}",
+      "name": "Debug appblockd",
+      "target": "appblockd",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug appblockd"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:AppBlock}",
+      "name": "Release appblockd",
+      "target": "appblockd",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release appblockd"
+    }
+  ]
+}
